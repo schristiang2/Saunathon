@@ -5,7 +5,7 @@ import WorkoutKit
 /// Keeps a "Sauna" custom workout available in the Apple Watch Workout app, under Saunathon's name and icon.
 @MainActor
 final class SaunaWorkoutScheduler {
-    static let activityKey = "saunaActivityType"
+    nonisolated static let activityKey = "saunaActivityType"
 
     /// Activity types to try, in order. The first one WorkoutKit supports is used and remembered,
     /// so the HealthKit importer knows which workouts to treat as saunas.
@@ -17,7 +17,7 @@ final class SaunaWorkoutScheduler {
     static var isSupported: Bool { WorkoutScheduler.isSupported }
 
     /// The activity type saunas are recorded as, once setup has run.
-    static var savedActivityType: HKWorkoutActivityType? {
+    nonisolated static var savedActivityType: HKWorkoutActivityType? {
         let raw = UserDefaults.standard.object(forKey: activityKey) as? UInt
         return raw.flatMap(HKWorkoutActivityType.init(rawValue:))
     }
