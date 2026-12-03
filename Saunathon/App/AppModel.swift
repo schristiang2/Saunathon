@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftData
+import WorkoutKit
 
 struct SessionRef: Identifiable, Hashable {
     let id: UUID
@@ -64,6 +65,13 @@ final class AppModel {
         }
         _ = await NotificationService.requestAuthorization()
         await sync()
+    }
+
+    /// The Sauna plan for Apple's "Add to Apple Watch" preview sheet. Asks for Health access first if needed.
+    /// nil when WorkoutKit supports none of the candidate activity types.
+    func saunaPreviewPlan() async -> WorkoutPlan? {
+        await importer.requestAuthorizationIfNeeded()
+        return scheduler.makePlan()
     }
 
     func sync() async {

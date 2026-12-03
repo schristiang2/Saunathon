@@ -1,8 +1,12 @@
 import SwiftUI
+import WorkoutKit
 
 struct RootView: View {
     @Environment(AppModel.self) private var app
     @AppStorage("didRunSetup") private var didRunSetup = false
+    @AppStorage("didOfferSaunaPreview") private var didOfferSaunaPreview = false
+    @State private var saunaPlan: WorkoutPlan?
+    @State private var showingSaunaPreview = false
 
     var body: some View {
         TabView {
@@ -18,10 +22,21 @@ struct RootView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .duoSidebarOnInnerDisplay()
+        .background {
+            if let saunaPlan {
+                Color.clear.workoutPreview(saunaPlan, isPresented: $showingSaunaPreview)
+            }
+        }
         .task {
             if !didRunSetup {
                 await app.setUp()
                 didRunSetup = true
+                // End of first-run setup: offer Apple's "Add to Apple Watch" sheet once.
+                if !didOfferSaunaPreview, let plan = await app.saunaPreviewPlan() {
+                    didOfferSaunaPreview = true
+                    saunaPlan = plan
+                    showingSaunaPreview = true
+                }
             } else {
                 await app.sync()
             }

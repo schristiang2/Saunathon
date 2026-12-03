@@ -1,11 +1,16 @@
 import SwiftUI
 import UIKit
+import WorkoutKit
 
 struct MoreView: View {
     @Environment(AppModel.self) private var app
     @AppStorage("temperatureUnit") private var unitRaw = TemperatureUnit.fahrenheit.rawValue
     @State private var showingAbout = false
     @State private var syncing = false
+    @State private var saunaPlan: WorkoutPlan?
+    @State private var planUnavailable = false
+    @State private var preparingPreview = false
+    @State private var showingPreview = false
 
     private let comingSoon: [(mark: String, name: String)] = [
         ("G", "Garmin"), ("W", "Wear OS"), ("W", "WHOOP"), ("O", "Oura"), ("P", "Polar"), ("C", "COROS")
@@ -46,6 +51,15 @@ struct MoreView: View {
                         }
                     }
 
+                    HStack(spacing: 12) {
+                        IconTile(systemName: "plus", background: .orange)
+                        Text("Add Sauna to Apple Watch")
+                        Spacer()
+                        Button("Add") { Task { await presentPreview() } }
+                            .disabled(preparingPreview)
+                    }
+                    .disabled(planUnavailable)
+
                     Picker(selection: $unitRaw) {
                         ForEach(TemperatureUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
                     } label: {
@@ -81,7 +95,24 @@ struct MoreView: View {
                 }
             }
             .sheet(isPresented: $showingAbout) { AboutSheet() }
+            .background {
+                if let saunaPlan {
+                    Color.clear.workoutPreview(saunaPlan, isPresented: $showingPreview)
+                }
+            }
+            .task { planUnavailable = app.scheduler.makePlan() == nil }
         }
+    }
+
+    private func presentPreview() async {
+        preparingPreview = true
+        defer { preparingPreview = false }
+        guard let plan = await app.saunaPreviewPlan() else {
+            planUnavailable = true
+            return
+        }
+        saunaPlan = plan
+        showingPreview = true
     }
 
     private var syncNote: String {
