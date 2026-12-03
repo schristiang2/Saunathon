@@ -1,6 +1,9 @@
 import SwiftUI
 import UIKit
+import OSLog
 import WorkoutKit
+
+private let previewLog = Logger(subsystem: "com.synergycreative.saunathon", category: "WorkoutPreview")
 
 struct MoreView: View {
     @Environment(AppModel.self) private var app
@@ -100,18 +103,24 @@ struct MoreView: View {
                     Color.clear.workoutPreview(saunaPlan, isPresented: $showingPreview)
                 }
             }
-            .task { planUnavailable = app.scheduler.makePlan() == nil }
+            .task {
+                // Build the plan up front so the preview modifier is in place before Add flips isPresented.
+                saunaPlan = app.scheduler.makePlan()
+                planUnavailable = saunaPlan == nil
+            }
         }
     }
 
     private func presentPreview() async {
         preparingPreview = true
         defer { preparingPreview = false }
-        guard let plan = await app.saunaPreviewPlan() else {
+        previewLog.info("Add tapped; plan ready: \(saunaPlan != nil)")
+        guard await app.saunaPreviewPlan() != nil, saunaPlan != nil else {
+            previewLog.error("No Sauna plan; preview not shown")
             planUnavailable = true
             return
         }
-        saunaPlan = plan
+        previewLog.info("Presenting workout preview")
         showingPreview = true
     }
 

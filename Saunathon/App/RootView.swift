@@ -29,12 +29,13 @@ struct RootView: View {
         }
         .task {
             if !didRunSetup {
+                // Build the plan before setup so the preview modifier is in place before isPresented flips.
+                if !didOfferSaunaPreview { saunaPlan = app.scheduler.makePlan() }
                 await app.setUp()
                 didRunSetup = true
                 // End of first-run setup: offer Apple's "Add to Apple Watch" sheet once.
-                if !didOfferSaunaPreview, let plan = await app.saunaPreviewPlan() {
+                if saunaPlan != nil, await app.saunaPreviewPlan() != nil {
                     didOfferSaunaPreview = true
-                    saunaPlan = plan
                     showingSaunaPreview = true
                 }
             } else {
