@@ -16,6 +16,8 @@ struct RootView: View {
                 MoreView()
             }
         }
+        .tabViewStyle(.sidebarAdaptable)
+        .duoSidebarOnInnerDisplay()
         .task {
             if !didRunSetup {
                 await app.setUp()
@@ -23,6 +25,19 @@ struct RootView: View {
             } else {
                 await app.sync()
             }
+        }
+    }
+}
+
+extension View {
+    /// On iPhone Duo's inner display (regular width and height) show tabs as a sidebar.
+    /// `defaultTabBarPlacement` needs the iOS 27 SDK (Xcode 27+).
+    @ViewBuilder
+    func duoSidebarOnInnerDisplay() -> some View {
+        if #available(iOS 27.0, *) {
+            self.defaultTabBarPlacement(.sidebar)
+        } else {
+            self
         }
     }
 }

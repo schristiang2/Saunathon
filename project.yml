@@ -36,7 +36,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Resizable for iPhone Duo (inner + outer display); landscape for the tent pose.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
         NSHealthShareUsageDescription: "Saunathon reads your sauna workouts and heart rate from Apple Health to log your sessions."
         NSHealthUpdateUsageDescription: "Saunathon does not write to Apple Health."

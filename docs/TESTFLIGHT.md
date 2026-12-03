@@ -1,6 +1,6 @@
 # Getting the first build onto TestFlight
 
-You need: a Mac with Xcode 26, a paid Apple Developer account, Homebrew.
+You need: a Mac with Xcode 27.1 or later (iOS 27.1 SDK, for iPhone Duo), a paid Apple Developer account, Homebrew.
 
 ## 1. Generate and open the project (2 min)
 
@@ -28,6 +28,8 @@ Drag `apple-health-icon.png` into `Resources/Assets.xcassets` and name the image
 Plug in the iPhone, pick it as the run destination, press **Cmd+R**. Fix any compile errors (paste them to Claude). On first launch, allow Health, the Workout app access and notifications.
 
 Check on the watch: **Workout** app › scroll to the **Saunathon** section › **Sauna** should be there.
+
+Optional: in Xcode's Device Hub, run the iPhone Duo simulator and try the folded, open and tent poses.
 
 ## 5. App Store Connect record (3 min)
 

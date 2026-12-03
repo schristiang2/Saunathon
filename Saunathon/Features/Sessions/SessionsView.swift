@@ -19,58 +19,89 @@ struct SessionsView: View {
         return "\(minutes) min · \(streak)-day streak"
     }
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var selectedID: UUID?
+
+    private var selected: SaunaSession? { sessions.first { $0.id == selectedID } }
+
     var body: some View {
         @Bindable var router = router
-        NavigationStack {
-            List {
-                if let pending = sessions.first(where: \.needsTemperature) {
-                    Section {
-                        Button {
-                            router.openAddTemperature(pending.id)
-                        } label: {
-                            FoundBanner(session: pending)
-                        }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+        Group {
+            if horizontalSizeClass == .regular {
+                // iPhone Duo inner display: list + detail side by side.
+                NavigationSplitView {
+                    sessionList(selection: $selectedID)
+                } detail: {
+                    if let selected {
+                        SessionDetailView(session: selected, unit: unit)
+                    } else {
+                        ContentUnavailableView("Pick a session", systemImage: "flame", description: Text("Its temperature, rounds and heart rate show here."))
                     }
                 }
+            } else {
+                NavigationStack {
+                    sessionList(selection: nil)
+                        .navigationDestination(for: UUID.self) { id in
+                            if let session = sessions.first(where: { $0.id == id }) {
+                                SessionDetailView(session: session, unit: unit)
+                            }
+                        }
+                }
+            }
+        }
+        .sheet(isPresented: $showingAddLogged) { AddLoggedSessionView() }
+        .sheet(item: $router.addTemperature) { ref in
+            AddTemperatureView(sessionID: ref.id)
+        }
+    }
+
+    @ViewBuilder
+    private func sessionList(selection: Binding<UUID?>?) -> some View {
+        List(selection: selection) {
+            if let pending = sessions.first(where: \.needsTemperature) {
                 Section {
-                    if sessions.isEmpty {
-                        ContentUnavailableView(
-                            "No saunas yet",
-                            systemImage: "flame",
-                            description: Text("On Apple Watch, open Workout and tap Sauna in the Saunathon section.")
-                        )
+                    Button {
+                        router.openAddTemperature(pending.id)
+                    } label: {
+                        FoundBanner(session: pending)
                     }
-                    ForEach(sessions) { session in
-                        Button {
-                            if session.source == .watch { router.openAddTemperature(session.id) }
-                        } label: {
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+            }
+            Section {
+                if sessions.isEmpty {
+                    ContentUnavailableView(
+                        "No saunas yet",
+                        systemImage: "flame",
+                        description: Text("On Apple Watch, open Workout and tap Sauna in the Saunathon section.")
+                    )
+                }
+                ForEach(sessions) { session in
+                    if selection == nil {
+                        NavigationLink(value: session.id) {
                             SessionRow(session: session, unit: unit)
                         }
-                        .buttonStyle(.plain)
+                    } else {
+                        SessionRow(session: session, unit: unit).tag(session.id)
                     }
-                    .onDelete(perform: delete)
-                } header: {
-                    HStack(spacing: 8) {
-                        Text("This week").font(.title3.bold()).foregroundStyle(.primary)
-                        Text(weekSummary).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .textCase(nil)
                 }
-            }
-            .listStyle(.plain)
-            .navigationTitle("Sessions")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) { EditButton() }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingAddLogged = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Add a session by hand")
+                .onDelete(perform: delete)
+            } header: {
+                HStack(spacing: 8) {
+                    Text("This week").font(.title3.bold()).foregroundStyle(.primary)
+                    Text(weekSummary).font(.subheadline).foregroundStyle(.secondary)
                 }
+                .textCase(nil)
             }
-            .sheet(isPresented: $showingAddLogged) { AddLoggedSessionView() }
-            .sheet(item: $router.addTemperature) { ref in
-                AddTemperatureView(sessionID: ref.id)
+        }
+        .listStyle(.plain)
+        .navigationTitle("Sessions")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { EditButton() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showingAddLogged = true } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("Add a session by hand")
             }
         }
     }

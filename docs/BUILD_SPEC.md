@@ -18,6 +18,15 @@ No watch app is needed for the tile: WorkoutKit syncs scheduled workouts from th
 - **More screen:** Apple Health (Sync), Sauna workout on Apple Watch (setup status), Temperature unit. "Other wearables" rows greyed out as Coming soon (Garmin, Wear OS, WHOOP, Oura, Polar, COROS). Info button (top right) opens a short About sheet at the bottom: credits as text, nothing to buy.
 - **Leaderboard groundwork:** `watchVerified` and `verificationReasons` on every session; `FeatureFlags.leaderboardsEnabled = false`.
 
+## iPhone Duo
+
+Built with the iOS 27.1 SDK (Xcode 27.1+) so the app resizes edge to edge on both displays.
+
+- Outer display: same as any iPhone (compact width).
+- Inner display (regular width and height): tabs become a sidebar (`.tabViewStyle(.sidebarAdaptable)` + `.defaultTabBarPlacement(.sidebar)`), Sessions shows list + session detail side by side.
+- Landscape supported for the tent pose; no `UIRequiresFullScreen`.
+- Test poses in Xcode's Device Hub.
+
 ## Out of scope (V1.1 and later)
 
 Saunathon watch app (wrist stats, temperature entry, complication), server and accounts, leaderboards, Android, Wear OS, Garmin and other wearables.
