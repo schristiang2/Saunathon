@@ -1,11 +1,13 @@
 import Foundation
 import HealthKit
+import OSLog
 import WorkoutKit
 
 /// Keeps a "Sauna" custom workout available in the Apple Watch Workout app, under Saunathon's name and icon.
 @MainActor
 final class SaunaWorkoutScheduler {
-    static let activityKey = "saunaActivityType"
+    nonisolated static let activityKey = "saunaActivityType"
+    private static let log = Logger(subsystem: "com.synergycreative.saunathon", category: "WorkoutKit")
 
     /// Activity types to try, in order. The first one WorkoutKit supports is used and remembered,
     /// so the HealthKit importer knows which workouts to treat as saunas.
@@ -17,14 +19,21 @@ final class SaunaWorkoutScheduler {
     static var isSupported: Bool { WorkoutScheduler.isSupported }
 
     /// The activity type saunas are recorded as, once setup has run.
-    static var savedActivityType: HKWorkoutActivityType? {
+    nonisolated static var savedActivityType: HKWorkoutActivityType? {
         let raw = UserDefaults.standard.object(forKey: activityKey) as? UInt
         return raw.flatMap(HKWorkoutActivityType.init(rawValue:))
     }
 
     var activityType: HKWorkoutActivityType? {
         if let saved = Self.savedActivityType { return saved }
-        guard let type = candidates.first(where: { CustomWorkout.supportsActivity($0) }) else { return nil }
+        for candidate in candidates {
+            let supported = CustomWorkout.supportsActivity(candidate)
+            Self.log.info("CustomWorkout.supportsActivity(\(Self.name(of: candidate), privacy: .public)) = \(supported)")
+        }
+        guard let type = candidates.first(where: { CustomWorkout.supportsActivity($0) }) else {
+            Self.log.error("No candidate activity type is supported for the Sauna custom workout")
+            return nil
+        }
         UserDefaults.standard.set(type.rawValue, forKey: Self.activityKey)
         return type
     }
@@ -41,6 +50,7 @@ final class SaunaWorkoutScheduler {
 
     func makePlan() -> WorkoutPlan? {
         guard let type = activityType else { return nil }
+        Self.log.notice("Sauna plan uses activity type \(Self.name(of: type), privacy: .public) (rawValue \(type.rawValue))")
         let heat = IntervalStep(.work, goal: .open)
         let coolDown = IntervalStep(.recovery, goal: .open)
         let rounds = IntervalBlock(steps: [heat, coolDown], iterations: 3)
@@ -87,5 +97,15 @@ final class SaunaWorkoutScheduler {
             await WorkoutScheduler.shared.markComplete(match.plan, at: match.date)
         }
         await ensureScheduled()
+    }
+
+    nonisolated static func name(of type: HKWorkoutActivityType) -> String {
+        switch type {
+        case .other: "other"
+        case .mindAndBody: "mindAndBody"
+        case .preparationAndRecovery: "preparationAndRecovery"
+        case .cooldown: "cooldown"
+        default: "rawValue \(type.rawValue)"
+        }
     }
 }

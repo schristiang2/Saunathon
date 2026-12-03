@@ -39,6 +39,16 @@ final class WorkoutImporter {
         }
     }
 
+    /// Shows the Health permission sheet only if the app hasn't asked yet.
+    /// (Read access is private, so HealthKit can only say whether a request is still needed.)
+    func requestAuthorizationIfNeeded() async {
+        guard Self.isAvailable else { return }
+        let status = try? await store.statusForAuthorizationRequest(toShare: [], read: readTypes)
+        if status != .unnecessary {
+            _ = await requestAuthorization()
+        }
+    }
+
     /// Registers for background delivery. Call on every launch, including background launches.
     func startObserving() {
         guard Self.isAvailable, observer == nil else { return }
