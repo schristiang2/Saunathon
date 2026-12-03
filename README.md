@@ -48,7 +48,7 @@ Requires Xcode 26 and a real iPhone + Apple Watch to test HealthKit and WorkoutK
 
 ## Working on it with agents
 
-The build is split into seven workstreams, each with its own brief in [docs/agents](docs/agents). Start with [docs/agents/README.md](docs/agents/README.md).
+The build is split into six workstreams, each with its own brief in [docs/agents](docs/agents). Start with [docs/agents/README.md](docs/agents/README.md).
 
 ## Design
 

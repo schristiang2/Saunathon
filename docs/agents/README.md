@@ -1,6 +1,6 @@
 # Agent workstreams
 
-V1 is split into seven workstreams. Each has a brief in this folder that an agent can take on its own.
+V1 is split into six workstreams (WS6, the tip jar, was dropped). Each has a brief in this folder that an agent can take on its own.
 
 | # | Brief | Agent | Needs first | Can start now |
 | --- | --- | --- | --- | --- |
@@ -9,15 +9,13 @@ V1 is split into seven workstreams. Each has a brief in this folder that an agen
 | 3 | [03-healthkit.md](03-healthkit.md) | healthkit-agent | 2, matching rule from 1 | after 2 |
 | 4 | [04-notifications.md](04-notifications.md) | notifications-agent | 3 | after 3 |
 | 5 | [05-ui.md](05-ui.md) | ui-agent | 2 (uses mock data until 3) | after 2's model lands |
-| 6 | [06-tipjar.md](06-tipjar.md) | tipjar-agent | none | yes |
-| 7 | [07-integration.md](07-integration.md) | qa-agent + Christian | 1–6 | last |
+| 7 | [07-integration.md](07-integration.md) | qa-agent + Christian | 1–5 | last |
 
 ```
 1 WorkoutKit ──┐
                ├─> 3 HealthKit ─> 4 Notifications ─┐
 2 Domain ──────┤                                   ├─> 7 Integration
-               └─> 5 UI ───────────────────────────┤
-6 Tip jar ─────────────────────────────────────────┘
+               └─> 5 UI ───────────────────────────┘
 ```
 
 ## Rules for every agent
