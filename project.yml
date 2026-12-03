@@ -6,10 +6,12 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    SWIFT_VERSION: "6.0"
+    # Swift 5 language mode for the first TestFlight build; move to Swift 6 strict concurrency later.
+    SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: "" # set your Apple Developer team ID
+    DEVELOPMENT_TEAM: "" # set your Apple Developer team ID, or pick the team in Signing & Capabilities
+    CODE_SIGN_STYLE: Automatic
 targets:
   Saunathon:
     type: application
@@ -19,24 +21,50 @@ targets:
         excludes:
           - "Resources/Private/**"
           - "**/README.md"
+          - "**/.gitkeep"
     entitlements:
       path: Saunathon/Saunathon.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.healthkit.background-delivery: true
     info:
       path: Saunathon/Info.plist
       properties:
         CFBundleDisplayName: Saunathon
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
         NSHealthShareUsageDescription: "Saunathon reads your sauna workouts and heart rate from Apple Health to log your sessions."
+        NSHealthUpdateUsageDescription: "Saunathon does not write to Apple Health."
         CFBundleURLTypes:
           - CFBundleURLSchemes: [saunathon]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.synergycreative.saunathon
         TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: false
   SaunathonTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [SaunathonTests]
+    sources:
+      - path: SaunathonTests
     dependencies:
       - target: Saunathon
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.synergycreative.saunathon.tests
+schemes:
+  Saunathon:
+    build:
+      targets:
+        Saunathon: all
+        SaunathonTests: [test]
+    test:
+      targets: [SaunathonTests]

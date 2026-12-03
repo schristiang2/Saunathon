@@ -22,6 +22,8 @@ final class SaunaSession {
     var maxHR: Int?
     /// Always stored in °F. nil when the user skipped the temperature.
     var temperatureF: Int?
+    /// True when the user tapped Skip on Add temperature, so we stop asking.
+    var temperatureSkipped: Bool = false
     var sourceRaw: String
     /// True only when every watch check passes (see docs/BUILD_SPEC.md).
     var watchVerified: Bool
@@ -35,6 +37,9 @@ final class SaunaSession {
     }
 
     var duration: TimeInterval { endedAt.timeIntervalSince(startedAt) }
+
+    /// An imported session still waiting for its temperature.
+    var needsTemperature: Bool { source == .watch && temperatureF == nil && !temperatureSkipped }
 
     init(
         id: UUID = UUID(),

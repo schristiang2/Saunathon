@@ -24,7 +24,7 @@ V1 is split into six workstreams (WS6, the tip jar, was dropped). Each has a bri
 2. Work on a branch named `ws<N>-<short-name>` (for example `ws2-domain`) and open a PR to `main`.
 3. Only edit the folders your brief owns. Need a change elsewhere? Say so in the PR description.
 4. `SaunaSession` in `Saunathon/Core/Models/SaunaSession.swift` is the shared contract. Only workstream 2 changes it; others ask.
-5. Swift 6, SwiftUI, Swift Concurrency (`async`/`await`, actors). No third-party dependencies without asking.
+5. Swift 5 language mode for the first TestFlight build (Swift 6 later), SwiftUI, Swift Concurrency (`async`/`await`, actors). No third-party dependencies without asking.
 6. Put pure logic behind protocols so it can be unit-tested without HealthKit or WorkoutKit.
 7. Anything you learn that changes the plan goes in `docs/findings/<workstream>.md`.
 8. The code can't be built in a Linux sandbox. Write code that compiles on Xcode 26, keep it small, and list anything you could not verify in the PR.

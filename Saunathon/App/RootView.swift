@@ -1,22 +1,28 @@
 import SwiftUI
 
-/// Three tabs, as in the V3 Glass design. WS5 replaces the placeholders with the real screens.
 struct RootView: View {
+    @Environment(AppModel.self) private var app
+    @AppStorage("didRunSetup") private var didRunSetup = false
+
     var body: some View {
         TabView {
             Tab("Sessions", systemImage: "flame") {
-                NavigationStack { Text("Sessions").navigationTitle("Sessions") }
+                SessionsView()
             }
             Tab("Stats", systemImage: "chart.bar") {
-                NavigationStack { Text("Stats").navigationTitle("Stats") }
+                StatsView()
             }
             Tab("More", systemImage: "ellipsis") {
-                NavigationStack { Text("More").navigationTitle("More") }
+                MoreView()
+            }
+        }
+        .task {
+            if !didRunSetup {
+                await app.setUp()
+                didRunSetup = true
+            } else {
+                await app.sync()
             }
         }
     }
-}
-
-#Preview {
-    RootView().preferredColorScheme(.dark)
 }
